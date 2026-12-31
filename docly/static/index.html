@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f9fc">
+  <meta name="description" content="Docly turns documents into structured, reviewable data with local or hosted AI.">
+  <title>Docly — Document intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-go="dashboard" aria-label="Docly overview">
+        <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z"/><path d="M14 3.75v4.5h4M9 12h6M9 15.5h6"/></svg></span>
+        <span>docly</span><small>WORKSPACE</small>
+      </a>
+      <div class="workspace-switcher"><span class="workspace-avatar">D</span><span class="workspace-label"><strong id="workspaceName">My workspace</strong><small>Personal workspace</small></span><span class="chevron">⌄</span></div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>Overview</button>
+        <button class="nav-item" data-view="documents"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4.5h4M9 12h6M9 15.5h6"/></svg></span>Documents<span class="nav-pill" id="documentCount">0</span></button>
+        <button class="nav-item" data-view="mailboxes"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>Mailboxes</button>
+        <button class="nav-item" data-view="templates"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>Templates</button>
+        <button class="nav-item" data-view="workflows"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4c3 0 3-7 6-7M11 12c0 7 3 7 6 7"/></svg></span>Workflows<span class="beta-pill">BETA</span></button>
+      </nav>
+      <div class="nav-caption nav-caption-bottom">PREFERENCES</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19 13.5 1.2 1.1-1.4 2.4-1.6-.5-1.5.9-.3 1.7h-2.8l-.4-1.7-1.5-.9-1.6.5-1.4-2.4 1.2-1.1v-1.8l-1.2-1.1 1.4-2.4 1.6.5 1.5-.9.4-1.7h2.8l.3 1.7 1.5.9 1.6-.5 1.4 2.4-1.2 1.1z"/></svg></span>Settings</button>
+        <button class="nav-item" id="adminUsersNav" data-view="users" hidden><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.1 2.3-4.7 5.5-4.7s5 1.6 5.5 4.7M16 5.5a3 3 0 0 1 0 5.8M17 14.5c2.1.4 3.3 1.8 3.6 4.5"/></svg></span>Users<span class="nav-pill" id="adminUserCount">0</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-help"><span class="help-icon">?</span><div><strong>Need a hand?</strong><small>Read the setup guide</small></div><a href="https://ollama.com/library" target="_blank" rel="noreferrer" aria-label="Ollama model library">↗</a></div>
+      <div class="user-area" id="userArea">
+        <button class="user-card" id="userMenuButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenuPanel">
+          <span class="avatar" id="userAvatar">U</span>
+          <span class="user-meta"><strong id="userName">Signed out</strong><small id="userEmail">Sign in to continue</small></span>
+          <span class="user-menu-chevron" aria-hidden="true">⌃</span>
+        </button>
+        <div class="user-menu-panel" id="userMenuPanel" role="menu" aria-labelledby="userMenuButton" hidden>
+          <div class="user-menu-account">
+            <span class="user-menu-account-avatar" id="menuUserAvatar">U</span>
+            <span class="user-menu-account-meta"><strong id="menuUserName">Signed out</strong><small id="menuUserEmail">Sign in to continue</small></span>
+          </div>
+          <div class="user-menu-section-label">ACCOUNT</div>
+          <button class="user-menu-item" type="button" role="menuitem" data-user-action="users" id="adminUsersMenuItem" hidden><span class="user-menu-icon">♙</span><span>Manage users</span></button>
+          <button class="user-menu-item" type="button" role="menuitem" data-user-action="settings"><span class="user-menu-icon">⚙</span><span>Settings</span></button>
+          <a class="user-menu-item" role="menuitem" href="/docs" target="_blank" rel="noreferrer"><span class="user-menu-icon">⌘</span><span>API Documentation</span><span class="user-menu-external">↗</span></a>
+          <a class="user-menu-item" role="menuitem" href="/api/health" target="_blank" rel="noreferrer"><span class="user-menu-icon">●</span><span>System status</span><span class="user-menu-status"><i></i>Operational</span></a>
+          <div class="user-menu-divider"></div>
+          <button class="user-menu-item user-menu-logout" id="logoutButton" type="button" role="menuitem"><span class="user-menu-icon">⇥</span><span>Log out</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="pageTitle">Overview</strong></div>
+        <div class="topbar-actions"><span class="topbar-status"><i></i> Workspace ready</span><button class="button button-primary button-small" id="uploadButton"><span>＋</span> Upload documents</button></div>
+      </header>
+      <section class="page-content" id="content" aria-live="polite"><div class="loading-state">Loading your workspace…</div></section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="modal-backdrop" id="loginModal" aria-modal="true" role="dialog" aria-labelledby="loginTitle">
+    <div class="modal auth-modal">
+      <div class="modal-brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4v12.5H6z"/><path d="M14 3.75v4.5h4M9 12h6M9 15.5h6"/></svg></span>docly</div>
+      <h2 id="loginTitle">Sign in with email</h2><p id="loginSubtitle">Enter your email address and we’ll send you a one-time verification code.</p>
+      <form id="loginForm" class="form-stack auth-form">
+        <label class="field-label">Email address<input type="email" id="loginEmail" autocomplete="email" required maxlength="255" placeholder="you@example.com"></label>
+        <div id="otpField" class="auth-otp-field" hidden>
+          <label class="field-label">6-digit verification code<input id="otpCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000"></label>
+          <div class="auth-otp-help" id="otpInfo">Enter the code sent to your email address.</div>
+        </div>
+        <button class="button button-primary button-full" type="submit" id="authSubmit">Send verification code</button>
+      </form>
+      <div class="auth-secondary-actions">
+        <button type="button" id="changeEmail" hidden>Use a different email</button>
+        <button type="button" id="resendOtp" hidden disabled>Resend code</button>
+      </div>
+      <div class="auth-error" id="authError" role="alert" aria-live="polite"></div>
+      <div class="auth-footnote">No password required. New accounts are created after email verification.</div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="uploadModal" aria-modal="true" role="dialog" aria-labelledby="uploadTitle">
+    <div class="modal upload-modal">
+      <button class="modal-x" data-close-modal="uploadModal" aria-label="Close">×</button>
+      <div class="modal-kicker">DOCUMENT INTAKE</div><h2 id="uploadTitle">Add documents</h2><p>Upload files to a mailbox and let your configured extraction model read them.</p>
+      <label class="field-label">Send to mailbox<select id="uploadMailbox"></select></label>
+      <label class="dropzone" id="dropzone"><input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp,.docx,.xlsx,.csv,.txt,.md,.eml,.html,.htm,.xml,.pptx,.rtf"><span class="drop-icon">↑</span><strong>Drop files here or <em>browse</em></strong><small>PDF, images, Word, Excel, CSV, email, text or PowerPoint · 20 MB per file</small><span class="selected-files" id="selectedFiles">No files selected</span></label>
+      <div class="upload-note"><span>✦</span><span>Scanned pages use OCR when Tesseract is installed, or a vision-capable AI model.</span></div>
+      <div class="modal-actions"><button class="button button-ghost" data-close-modal="uploadModal">Cancel</button><button class="button button-primary" id="confirmUpload" disabled>Upload and extract</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resourceModal" aria-modal="true" role="dialog" aria-labelledby="resourceTitle">
+    <div class="modal resource-modal"><button class="modal-x" data-close-modal="resourceModal" aria-label="Close">×</button><div class="modal-kicker" id="resourceKicker">WORKSPACE</div><h2 id="resourceTitle">Create</h2><p id="resourceDescription">Set up a reusable workspace resource.</p><form id="resourceForm" class="form-stack"><div id="resourceFields"></div><div class="modal-actions"><button type="button" class="button button-ghost" data-close-modal="resourceModal">Cancel</button><button class="button button-primary" type="submit" id="resourceSubmit">Create</button></div></form></div>
+  </div>
+
+  <div class="modal-backdrop" id="documentModal" aria-modal="true" role="dialog" aria-labelledby="documentTitle">
+    <div class="modal document-modal"><button class="modal-x" data-close-modal="documentModal" aria-label="Close">×</button><div id="documentDetail"></div></div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

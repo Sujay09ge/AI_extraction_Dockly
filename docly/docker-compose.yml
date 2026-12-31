@@ -1,0 +1,70 @@
+services:
+  # The normal Docly runtime uses a SQLite database file on your project folder.
+  # ./data/docly.db is visible on Windows and survives container rebuilds.
+  web:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/docly.db
+      JWT_SECRET: ${JWT_SECRET:-replace-this-with-a-long-random-secret-before-deployment}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_DEFAULT_MODEL: ${OLLAMA_DEFAULT_MODEL:-qwen2.5:1.5b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-30}
+      OLLAMA_RETRY_TIMEOUT_SECONDS: ${OLLAMA_RETRY_TIMEOUT_SECONDS:-12}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-4096}
+      OLLAMA_NUM_PREDICT: ${OLLAMA_NUM_PREDICT:-512}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+      MAX_TEXT_CHARS: ${MAX_TEXT_CHARS:-5000}
+      OTP_EXPIRE_MINUTES: ${OTP_EXPIRE_MINUTES:-10}
+      OTP_RESEND_SECONDS: ${OTP_RESEND_SECONDS:-60}
+      OTP_MAX_PER_HOUR: ${OTP_MAX_PER_HOUR:-5}
+      OTP_MAX_PER_IP_PER_HOUR: ${OTP_MAX_PER_IP_PER_HOUR:-30}
+      OTP_MAX_ATTEMPTS: ${OTP_MAX_ATTEMPTS:-5}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+
+  # Optional one-time import from the PostgreSQL database used by older Docly builds.
+  # Run: docker compose --profile legacy-migration run --rm migrate
+  postgres:
+    profiles: ["legacy-migration"]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: docly
+      POSTGRES_USER: docly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docly-local-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docly -d docly"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    profiles: ["legacy-migration"]
+    build: .
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/docly.db
+      SOURCE_DATABASE_URL: postgresql+psycopg://docly:${POSTGRES_PASSWORD:-docly-local-password}@postgres:5432/docly
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "migrate_postgres_to_sqlite.py"]
+
+volumes:
+  # Retained only for the optional one-time migration from older installations.
+  postgres_data:
